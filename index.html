@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7c5cfc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Quest Daily — Suas Tarefas Diárias</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ========== ONBOARDING ========== -->
+  <section id="onboarding" class="screen">
+    <div class="onboarding-container">
+      <div class="onboarding-step active" data-step="1">
+        <div class="logo-big">⚔️</div>
+        <h1>Quest Daily</h1>
+        <p class="subtitle">Transforme suas tarefas diárias em missões épicas.</p>
+        <div class="form-group">
+          <label for="userName">Como posso te chamar?</label>
+          <input type="text" id="userName" placeholder="Seu nome..." maxlength="30" autofocus>
+        </div>
+        <button id="btnNextStep" class="btn btn-primary btn-lg" disabled>Começar Jornada</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== DASHBOARD ========== -->
+  <section id="dashboard" class="screen hidden">
+
+    <!-- ===== TASKS PAGE ===== -->
+    <main id="page-tasks" class="page">
+      <!-- Mini XP bar at top -->
+      <div class="page-title-bar">
+        <div class="page-title-left">
+          <span class="logo-sm">⚔️</span>
+          <h2>Missões</h2>
+        </div>
+        <span class="date-label" id="todayDate"></span>
+      </div>
+
+      <!-- Add Task -->
+      <div class="add-task-section">
+        <h3>Nova Missão</h3>
+        <form id="taskForm" class="task-form">
+          <input type="text" id="taskInput" placeholder="Descreva sua missão..." required maxlength="120">
+          <textarea id="taskDesc" class="task-textarea" placeholder="Detalhes da missão (opcional)..." maxlength="300" rows="2"></textarea>
+          <div class="form-row">
+            <div class="difficulty-selector">
+              <label class="diff-option">
+                <input type="radio" name="difficulty" value="easy" checked>
+                <span class="diff-badge easy">Fácil · 10 XP</span>
+              </label>
+              <label class="diff-option">
+                <input type="radio" name="difficulty" value="medium">
+                <span class="diff-badge medium">Média · 25 XP</span>
+              </label>
+              <label class="diff-option">
+                <input type="radio" name="difficulty" value="hard">
+                <span class="diff-badge hard">Difícil · 50 XP</span>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary">Adicionar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tasks List -->
+      <div class="tasks-section">
+        <div class="tasks-header">
+          <h3>Missões Diárias</h3>
+        </div>
+        <div id="tasksList" class="tasks-list">
+          <div class="empty-state" id="emptyState">
+            <span class="empty-icon">📜</span>
+            <p>Nenhuma missão para hoje. Adicione uma acima!</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== REPORT PAGE ===== -->
+    <main id="page-report" class="page hidden">
+      <div class="page-title-bar">
+        <h2>Relatório</h2>
+        <div class="month-selector">
+          <button id="prevMonth" class="btn btn-icon">◀</button>
+          <span id="currentMonth"></span>
+          <button id="nextMonth" class="btn btn-icon">▶</button>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <div class="report-card">
+          <h4>Progresso de Nível</h4>
+          <div class="chart-container">
+            <canvas id="levelChart"></canvas>
+          </div>
+        </div>
+        <div class="report-card">
+          <h4>Tarefas Concluídas</h4>
+          <div class="chart-container">
+            <canvas id="tasksChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="report-summary">
+        <div class="summary-card">
+          <span class="summary-value" id="summaryTasks">0</span>
+          <span class="summary-label">Tarefas no Mês</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-value" id="summaryXP">0</span>
+          <span class="summary-label">XP Ganho</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-value" id="summaryLevels">0</span>
+          <span class="summary-label">Níveis Subidos</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== PROFILE PAGE ===== -->
+    <main id="page-profile" class="page hidden">
+      <div class="page-title-bar">
+        <h2>Perfil</h2>
+      </div>
+
+      <div class="profile-hero">
+        <div class="profile-avatar" id="playerAvatar">?</div>
+        <h2 class="profile-name" id="playerName"></h2>
+        <span class="profile-since" id="profileSince"></span>
+      </div>
+
+      <div class="profile-level-card">
+        <div class="profile-level-row">
+          <span class="profile-level-label">Nível</span>
+          <span class="profile-level-value" id="playerLevel">1</span>
+        </div>
+        <div class="xp-bar-wrapper">
+          <div class="xp-bar">
+            <div class="xp-fill" id="xpFill" style="width:0%"></div>
+          </div>
+          <span class="xp-text" id="xpText">0 / 100 XP</span>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="stat-card">
+          <span class="stat-icon">⚡</span>
+          <span class="stat-value" id="statTotal">0</span>
+          <span class="stat-label">Total XP</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">✅</span>
+          <span class="stat-value" id="statCompleted">0</span>
+          <span class="stat-label">Concluídas</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">🔥</span>
+          <span class="stat-value" id="statStreak">0</span>
+          <span class="stat-label">Sequência</span>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <button id="btnResetData" class="btn btn-danger-outline">Resetar Dados</button>
+      </div>
+    </main>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <nav class="bottom-nav">
+      <button class="tab active" data-page="tasks">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Missões</span>
+      </button>
+      <button class="tab" data-page="report">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Relatório</span>
+      </button>
+      <button class="tab" data-page="profile">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Perfil</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- ========== EDIT MODAL ========== -->
+  <div id="editModal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>Editar Missão</h3>
+      <form id="editForm">
+        <input type="hidden" id="editId">
+        <input type="text" id="editInput" placeholder="Descrição..." required maxlength="120">
+        <textarea id="editDesc" class="task-textarea" placeholder="Detalhes da missão (opcional)..." maxlength="300" rows="2"></textarea>
+        <div class="difficulty-selector">
+          <label class="diff-option">
+            <input type="radio" name="editDifficulty" value="easy">
+            <span class="diff-badge easy">Fácil · 10 XP</span>
+          </label>
+          <label class="diff-option">
+            <input type="radio" name="editDifficulty" value="medium">
+            <span class="diff-badge medium">Média · 25 XP</span>
+          </label>
+          <label class="diff-option">
+            <input type="radio" name="editDifficulty" value="hard">
+            <span class="diff-badge hard">Difícil · 50 XP</span>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelEdit" class="btn btn-ghost">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== CONFIRM MODAL ========== -->
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal modal-sm">
+      <h3>Tem certeza?</h3>
+      <p class="modal-desc">Todos os seus dados serão apagados permanentemente. Essa ação não pode ser desfeita.</p>
+      <div class="modal-actions">
+        <button type="button" id="cancelReset" class="btn btn-ghost">Cancelar</button>
+        <button type="button" id="confirmReset" class="btn btn-danger">Apagar Tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== LEVEL UP TOAST ========== -->
+  <div id="levelUpToast" class="toast hidden">
+    <span class="toast-icon">🎉</span>
+    <span class="toast-text">Parabéns! Você subiu para o <strong>Nível <span id="toastLevel"></span></strong>!</span>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
